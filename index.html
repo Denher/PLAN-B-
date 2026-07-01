@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Catat Cuci Motor</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+<style>
+  :root{
+    --bg:#F3F6F5; --card:#FFFFFF; --primary:#0E7C7B; --primary-dark:#0A5F5E; --primary-soft:#DFF0EE;
+    --accent:#F2A93B; --danger:#E4572E; --danger-soft:#FBE7E0; --success:#3F9D6E;
+    --text:#1E293B; --text-soft:#64748B; --border:#E4E9EC;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',system-ui,sans-serif; -webkit-tap-highlight-color:transparent;}
+  .display{font-family:'Baloo 2',system-ui,sans-serif;}
+  #app{max-width:460px; margin:0 auto; min-height:100vh; position:relative; padding-bottom:88px;}
+  button{font-family:inherit; cursor:pointer; border:none;}
+  input{font-family:inherit;}
+  .btn-active\:scale:active{transform:scale(0.96);}
+
+  /* header */
+  .header{background:var(--primary); color:#fff; padding:34px 20px 34px;}
+  .header .tgl{font-size:13px; opacity:.85;}
+  .header h1{font-size:22px; font-weight:800; margin:4px 0 0;}
+  .header .lbl{font-size:13px; opacity:.85; margin-top:20px;}
+  .header .profit{font-size:2.5rem; font-weight:800; line-height:1; margin-top:4px;}
+  .wave{display:block; width:100%; margin-bottom:-1px;}
+
+  /* stats */
+  .stats{display:flex; gap:10px; padding:0 16px; margin-top:-14px;}
+  .stat-card{flex:1; background:#fff; border-radius:16px; padding:12px; display:flex; flex-direction:column; align-items:center; gap:4px; box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .stat-card svg{width:18px; height:18px;}
+  .stat-card .l{font-size:11px; color:var(--text-soft); font-weight:500;}
+  .stat-card .v{font-size:13px; font-weight:700;}
+
+  .actions{display:flex; gap:12px; padding:16px;}
+  .action-btn{flex:1; border-radius:16px; padding:16px 0; display:flex; flex-direction:column; align-items:center; gap:4px; color:#fff; box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .action-btn span{font-weight:700; font-size:13px;}
+
+  .banner{margin:0 16px 16px; border-radius:16px; padding:14px; display:flex; align-items:center; gap:10px;}
+  .banner p{flex:1; font-size:12px; font-weight:500; margin:0;}
+
+  .section{padding:0 16px; margin-top:6px;}
+  .section-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .section-head h2{font-size:14px; font-weight:700; margin:0;}
+  .link-sm{font-size:12px; font-weight:700; color:var(--primary); background:none; display:flex; align-items:center; gap:2px;}
+
+  .empty{background:#fff; border-radius:16px; padding:26px; text-align:center;}
+  .empty p{font-size:13px; color:var(--text-soft); margin-top:8px;}
+
+  .list-card{background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .row{display:flex; align-items:center; gap:12px; padding:12px 16px; border-top:1px solid var(--border);}
+  .row:first-child{border-top:none;}
+  .row .ic{width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .row .mid{flex:1; min-width:0;}
+  .row .mid .t{font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .row .mid .s{font-size:11px; color:var(--text-soft);}
+  .row .amt{font-size:14px; font-weight:700; white-space:nowrap;}
+
+  /* page title */
+  .page-title{padding:24px 16px 0; font-size:20px; font-weight:800;}
+
+  /* segmented control */
+  .seg{display:flex; gap:4px; background:#E2E8ED; padding:4px; border-radius:999px; margin:16px;}
+  .seg button{flex:1; padding:10px 0; border-radius:999px; font-weight:700; font-size:13px; background:none; color:var(--text-soft);}
+  .seg button.on{background:var(--primary); color:#fff;}
+  .seg button.on.exp{background:var(--accent);}
+
+  .field{padding:0 16px 16px;}
+  .field .lab{font-size:13px; font-weight:700; margin-bottom:8px;}
+  .svc-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .svc-btn{background:#fff; border:1.5px solid var(--border); border-radius:16px; padding:14px; text-align:left;}
+  .svc-btn .n{font-size:13px; font-weight:700;}
+  .svc-btn .p{font-size:12px; font-weight:600; color:var(--primary); margin-top:4px;}
+  .svc-btn.on{background:var(--primary); border-color:var(--primary);}
+  .svc-btn.on .n, .svc-btn.on .p{color:#fff;}
+
+  .chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{padding:8px 14px; border-radius:999px; font-size:12px; font-weight:700; background:#fff; color:var(--text-soft); border:1.5px solid var(--border);}
+  .chip.on{background:var(--accent); color:#fff; border-color:var(--accent);}
+
+  .txt-input{width:100%; padding:12px 16px; border-radius:12px; font-size:14px; border:1.5px solid var(--border); background:#fff; outline:none;}
+  .nominal-box{display:flex; align-items:center; gap:8px; background:#fff; border-radius:16px; padding:14px 16px; border:1.5px solid var(--border);}
+  .nominal-box .rp{font-size:17px; font-weight:700; color:var(--text-soft);}
+  .nominal-box input{border:none; outline:none; flex:1; font-size:26px; font-weight:800; font-family:'Baloo 2',sans-serif; width:100%;}
+
+  .save-btn{width:calc(100% - 32px); margin:8px 16px 24px; padding:16px 0; border-radius:16px; font-weight:800; color:#fff; font-size:15px; display:flex; align-items:center; justify-content:center; gap:8px;}
+  .save-btn:disabled{opacity:.4;}
+
+  .filters{display:flex; gap:8px; padding:0 16px 16px; overflow-x:auto;}
+  .filters button{padding:9px 16px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; background:#fff; color:var(--text-soft); border:1.5px solid var(--border);}
+  .filters button.on{background:var(--primary); color:#fff; border-color:var(--primary);}
+
+  .day-group{background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.06); margin:0 16px 14px;}
+  .day-head{background:var(--primary-soft); color:var(--primary-dark); padding:11px 16px; display:flex; justify-content:space-between; font-size:12px; font-weight:800;}
+  .del-row{padding:0 16px 12px; display:flex; gap:8px;}
+  .del-row button{flex:1; padding:9px 0; border-radius:12px; font-size:12px; font-weight:700;}
+  .del-row .cancel{background:#F1F5F4; color:var(--text-soft);}
+  .del-row .confirm{background:var(--danger); color:#fff; display:flex; align-items:center; justify-content:center; gap:5px;}
+
+  .set-input{width:100%; padding:12px 16px; border-radius:12px; font-size:14px; border:1.5px solid var(--border); background:#fff; outline:none; margin-bottom:6px;}
+  .svc-row{padding:12px 16px; border-top:1px solid var(--border); display:flex; align-items:center; gap:10px;}
+  .svc-row:first-child{border-top:none;}
+  .svc-row .mid{flex:1; min-width:0;}
+  .svc-row .mid .n{font-size:14px; font-weight:600;}
+  .svc-row .mid .p{font-size:12px; font-weight:700; color:var(--primary);}
+  .icon-btn{width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:none;}
+  .dashed-btn{width:100%; margin-top:10px; padding:13px 0; border-radius:16px; font-weight:700; font-size:13px; background:none; border:1.5px dashed var(--primary); color:var(--primary);}
+  .inline-form{background:#fff; border-radius:16px; padding:14px; margin-top:10px; box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .inline-form .row2{display:flex; gap:8px; margin-top:8px;}
+  .inline-form .row2 button{flex:1; padding:9px 0; border-radius:10px; font-size:12px; font-weight:700;}
+  .connected{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12px; font-weight:700;}
+  .sync-btn{width:100%; margin-top:12px; padding:13px 0; border-radius:16px; font-weight:700; color:#fff; font-size:14px; display:flex; align-items:center; justify-content:center; gap:8px;}
+  .help{font-size:12px; color:var(--text-soft); margin:2px 0 10px;}
+
+  /* bottom nav */
+  .navbar{position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); z-index:40;}
+  .navbar-inner{max-width:460px; margin:0 auto; display:flex;}
+  .navbtn{flex:1; padding:10px 0 8px; display:flex; flex-direction:column; align-items:center; gap:3px; background:none; color:var(--text-soft);}
+  .navbtn.on{color:var(--primary);}
+  .navbtn span{font-size:11px; font-weight:700;}
+
+  .toast{position:fixed; left:50%; transform:translateX(-50%); bottom:96px; background:var(--text); color:#fff; padding:10px 16px; border-radius:999px; font-size:13px; font-weight:600; z-index:50; box-shadow:0 4px 12px rgba(0,0,0,.2);}
+
+  .splash{min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:var(--primary); color:#fff;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ================== ICON SVGs (lucide-style, inline) ================== */
+const ICONS = {
+  droplets: (c,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A18.15 18.15 0 0 1 16 11.47c2.13 3.02 3 5.24 3 6.53a5.05 5.05 0 0 1-.66 2.55"/></svg>`,
+  up: (c,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`,
+  down: (c,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>`,
+  wallet: (c,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>`,
+  plus: (c,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`,
+  cloud: (c,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h.79a4.5 4.5 0 1 1 0 9Z"/></svg>`,
+  cloudOff: (c,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`,
+  alert: (c,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  chev: (c,s=14)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+  check: (c,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  trash: (c,s=14)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+  pencil: (c,s=14)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`,
+  sync: (c,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`,
+  home: (c,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  history: (c,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><polyline points="3 3 3 8 8 8"/><polyline points="12 7 12 12 16 14"/></svg>`,
+  settings: (c,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>`,
+};
+
+/* ================== CONFIG ================== */
+const COLORS = { primary:"#0E7C7B", primarySoft:"#DFF0EE", primaryDark:"#0A5F5E", accent:"#F2A93B", danger:"#E4572E", dangerSoft:"#FBE7E0", success:"#3F9D6E", textSoft:"#64748B", border:"#E4E9EC" };
+const DEFAULT_SETTINGS = {
+  namaUsaha: "Cuci Motor Berkah",
+  layanan: [
+    { id:"s1", nama:"Motor Kecil (Matic)", harga:15000 },
+    { id:"s2", nama:"Motor Besar (Kopling)", harga:20000 },
+    { id:"s3", nama:"Motor + Poles", harga:35000 },
+    { id:"s4", nama:"Motor + Salon", harga:50000 },
+  ],
+  sheetUrl: "",
+};
+const EXPENSE_CHIPS = ["Sabun / Bahan", "Listrik & Air", "Gaji Karyawan", "Lainnya"];
+const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+
+/* ================== HELPERS ================== */
+const pad = n => String(n).padStart(2,"0");
+const dateStr = (d=new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const timeStr = (d=new Date()) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const rupiah = n => "Rp " + Number(n||0).toLocaleString("id-ID");
+const tglIndo = iso => { const [y,m,d]=iso.split("-").map(Number); const dt=new Date(y,m-1,d); return `${HARI[dt.getDay()]}, ${d} ${BULAN[m-1]} ${y}`; };
+const tglPendek = iso => { const [y,m,d]=iso.split("-").map(Number); return `${d} ${BULAN[m-1]} ${y}`; };
+const startOfWeek = d => { const dt=new Date(d); const day=dt.getDay()===0?7:dt.getDay(); dt.setDate(dt.getDate()-day+1); dt.setHours(0,0,0,0); return dt; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const esc = s => String(s??"").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+/* ================== STORAGE (real localStorage, persists on this device) ================== */
+function loadSettings(){ try{ const s=localStorage.getItem("cw_settings"); return s?JSON.parse(s):DEFAULT_SETTINGS; }catch(e){ return DEFAULT_SETTINGS; } }
+function saveSettings(s){ localStorage.setItem("cw_settings", JSON.stringify(s)); }
+function loadRecords(){ try{ const r=localStorage.getItem("cw_records"); return r?JSON.parse(r):[]; }catch(e){ return []; } }
+function saveRecords(r){ localStorage.setItem("cw_records", JSON.stringify(r)); }
+
+/* ================== STATE ================== */
+let state = {
+  view: "home",
+  settings: loadSettings(),
+  records: loadRecords(),
+  catatJenis: "masuk",
+  selectedServiceId: null,
+  expenseChip: null,
+  confirmDeleteId: null,
+  riwayatFilter: "hari",
+  addingService: false,
+  editingServiceId: null,
+  toast: "",
+};
+
+function setState(patch){ state = { ...state, ...patch }; render(); }
+function showToast(msg){ state.toast = msg; render(); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(()=>{ state.toast=""; render(); }, 2400); }
+
+/* ================== SYNC ================== */
+async function trySyncRecord(rec){
+  if(!state.settings.sheetUrl) return rec;
+  try{
+    await fetch(state.settings.sheetUrl, {
+      method:"POST",
+      headers:{"Content-Type":"text/plain"},
+      body: JSON.stringify({
+        tanggal: rec.tanggal, waktu: rec.waktu,
+        jenis: rec.jenis==="masuk" ? "Pemasukan" : "Pengeluaran",
+        item: rec.item, nominal: rec.nominal, catatan: rec.catatan||""
+      })
+    });
+    return { ...rec, synced:true };
+  }catch(e){ return { ...rec, synced:false }; }
+}
+async function syncAllPending(){
+  if(!state.settings.sheetUrl){ showToast("Atur link Google Sheet dulu di Setelan"); return; }
+  const pending = state.records.filter(r=>!r.synced);
+  if(pending.length===0){ showToast("Semua data sudah tersinkron"); return; }
+  showToast(`Menyinkronkan ${pending.length} data...`);
+  let updated = [...state.records];
+  for(const rec of pending){
+    const synced = await trySyncRecord(rec);
+    updated = updated.map(r => r.id===rec.id ? synced : r);
+  }
+  state.records = updated; saveRecords(updated);
+  const stillPending = updated.filter(r=>!r.synced).length;
+  showToast(stillPending===0 ? "Semua data berhasil disinkronkan" : `${stillPending} data masih gagal terkirim`);
+  render();
+}
+
+/* ================== RENDER: ROOT ================== */
+function render(){
+  const app = document.getElementById("app");
+  const view = state.view;
+  app.innerHTML = `
+    ${view==="home" ? renderHome() : ""}
+    ${view==="catat" ? renderCatat() : ""}
+    ${view==="riwayat" ? renderRiwayat() : ""}
+    ${view==="setelan" ? renderSetelan() : ""}
+    ${state.toast ? `<div class="toast">${esc(state.toast)}</div>` : ""}
+    ${renderNav()}
+  `;
+  bindEvents();
+}
+
+/* ================== HOME ================== */
+function renderHome(){
+  const today = dateStr();
+  const todayRecords = state.records.filter(r=>r.tanggal===today);
+  const masuk = todayRecords.filter(r=>r.jenis==="masuk").reduce((a,b)=>a+b.nominal,0);
+  const keluar = todayRecords.filter(r=>r.jenis==="keluar").reduce((a,b)=>a+b.nominal,0);
+  const profit = masuk - keluar;
+  const pending = state.records.filter(r=>!r.synced).length;
+
+  return `
+  <div class="header">
+    <p class="tgl">${tglIndo(today)}</p>
+    <h1 class="display">${esc(state.settings.namaUsaha)}</h1>
+    <p class="lbl">Keuntungan Hari Ini</p>
+    <p class="profit display">${rupiah(profit)}</p>
+  </div>
+  <svg class="wave" viewBox="0 0 400 36" preserveAspectRatio="none"><path d="M0,18 C100,36 300,0 400,18 L400,36 L0,36 Z" fill="#F3F6F5"/></svg>
+
+  <div class="stats">
+    <div class="stat-card">${ICONS.up(COLORS.success)}<p class="l">Pemasukan</p><p class="v">${rupiah(masuk)}</p></div>
+    <div class="stat-card">${ICONS.down(COLORS.danger)}<p class="l">Pengeluaran</p><p class="v">${rupiah(keluar)}</p></div>
+    <div class="stat-card">${ICONS.wallet(COLORS.primary)}<p class="l">Transaksi</p><p class="v">${todayRecords.length}</p></div>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn btn-active\\:scale" style="background:${COLORS.primary}" data-action="go-catat" data-jenis="masuk">${ICONS.plus("#fff")}<span>Catat Pemasukan</span></button>
+    <button class="action-btn btn-active\\:scale" style="background:${COLORS.accent}" data-action="go-catat" data-jenis="keluar">${ICONS.plus("#fff")}<span>Catat Pengeluaran</span></button>
+  </div>
+
+  ${state.settings.sheetUrl ? (pending>0 ? `
+  <div class="banner" style="background:${COLORS.dangerSoft}">
+    ${ICONS.cloudOff(COLORS.danger)}
+    <p>${pending} data belum terkirim ke Google Sheet</p>
+    <button data-action="sync-all" style="background:${COLORS.danger}; color:#fff; font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px;">Kirim</button>
+  </div>` : "") : `
+  <div class="banner" style="background:#FEF3E2">
+    ${ICONS.alert(COLORS.accent)}
+    <p>Google Sheet belum diatur. Buka Setelan untuk menghubungkan.</p>
+  </div>`}
+
+  <div class="section">
+    <div class="section-head">
+      <h2>Transaksi Hari Ini</h2>
+      <button class="link-sm" data-action="goto" data-view="riwayat">Lihat Semua ${ICONS.chev(COLORS.primary)}</button>
+    </div>
+    ${todayRecords.length===0 ? `
+    <div class="empty">${ICONS.droplets(COLORS.border,30)}<p>Belum ada transaksi hari ini.</p></div>
+    ` : `
+    <div class="list-card">${todayRecords.slice(0,5).map(recordRowHtml).join("")}</div>
+    `}
+  </div>
+  `;
+}
+function recordRowHtml(r){
+  const isMasuk = r.jenis==="masuk";
+  return `
+  <div class="row">
+    <div class="ic" style="background:${isMasuk?COLORS.primarySoft:COLORS.dangerSoft}">${isMasuk?ICONS.up(COLORS.primary):ICONS.down(COLORS.danger)}</div>
+    <div class="mid"><p class="t">${esc(r.item)}</p><p class="s">${r.waktu}${!r.synced ? " · belum terkirim":""}</p></div>
+    <p class="amt" style="color:${isMasuk?COLORS.success:COLORS.danger}">${isMasuk?"+":"-"}${rupiah(r.nominal)}</p>
+  </div>`;
+}
+
+/* ================== CATAT ================== */
+function renderCatat(){
+  const jenis = state.catatJenis;
+  const svc = state.settings.layanan.find(s=>s.id===state.selectedServiceId);
+  return `
+  <p class="page-title display">Catat Transaksi</p>
+  <div class="seg">
+    <button class="${jenis==='masuk'?'on':''}" data-action="set-jenis" data-jenis="masuk">Pemasukan</button>
+    <button class="${jenis==='keluar'?'on exp':''}" data-action="set-jenis" data-jenis="keluar">Pengeluaran</button>
+  </div>
+
+  ${jenis==="masuk" ? `
+  <div class="field">
+    <p class="lab">Pilih Layanan</p>
+    <div class="svc-grid">
+      ${state.settings.layanan.map(s=>`
+        <button class="svc-btn ${s.id===state.selectedServiceId?'on':''}" data-action="pick-service" data-id="${s.id}">
+          <p class="n">${esc(s.nama)}</p><p class="p">${rupiah(s.harga)}</p>
+        </button>`).join("")}
+    </div>
+    <button class="link-sm" style="margin-top:10px" data-action="goto" data-view="setelan">+ Kelola daftar layanan</button>
+  </div>
+  ` : `
+  <div class="field">
+    <p class="lab">Jenis Pengeluaran</p>
+    <div class="chips">
+      ${EXPENSE_CHIPS.map(c=>`<button class="chip ${state.expenseChip===c?'on':''}" data-action="pick-chip" data-chip="${esc(c)}">${esc(c)}</button>`).join("")}
+    </div>
+    <input id="f-item" class="txt-input" style="margin-top:10px" placeholder="Atau tulis keterangan sendiri" value="${esc(state.expenseChip||"")}" />
+  </div>
+  `}
+
+  <div class="field">
+    <p class="lab">Nominal</p>
+    <div class="nominal-box">
+      <span class="rp">Rp</span>
+      <input id="f-nominal" type="number" inputmode="numeric" placeholder="0" value="${svc?svc.harga:""}" />
+    </div>
+  </div>
+
+  <div class="field">
+    <p class="lab">Catatan (opsional)</p>
+    <input id="f-catatan" class="txt-input" placeholder="Contoh: pelanggan langganan" />
+  </div>
+
+  <button id="btn-simpan" class="save-btn btn-active\\:scale" style="background:${jenis==='masuk'?COLORS.primary:COLORS.accent}" data-action="simpan">
+    ${ICONS.check("#fff")} Simpan Transaksi
+  </button>
+  `;
+}
+
+/* ================== RIWAYAT ================== */
+function renderRiwayat(){
+  const now = new Date();
+  const todayISO = dateStr(now);
+  const weekStart = dateStr(startOfWeek(now));
+  const monthPrefix = todayISO.slice(0,7);
+  const filter = state.riwayatFilter;
+
+  const filtered = state.records.filter(r=>{
+    if(filter==="hari") return r.tanggal===todayISO;
+    if(filter==="minggu") return r.tanggal>=weekStart;
+    if(filter==="bulan") return r.tanggal.slice(0,7)===monthPrefix;
+    return true;
+  });
+  const groups = {};
+  filtered.forEach(r=>{ (groups[r.tanggal]=groups[r.tanggal]||[]).push(r); });
+  const sortedDates = Object.keys(groups).sort((a,b)=> a<b?1:-1);
+  const filters = [["hari","Hari Ini"],["minggu","Minggu Ini"],["bulan","Bulan Ini"],["semua","Semua"]];
+
+  return `
+  <p class="page-title display">Riwayat Transaksi</p>
+  <div class="filters">
+    ${filters.map(([id,label])=>`<button class="${filter===id?'on':''}" data-action="set-filter" data-filter="${id}">${label}</button>`).join("")}
+  </div>
+  ${sortedDates.length===0 ? `
+  <div class="empty" style="margin:0 16px">${ICONS.history(COLORS.border,30)}<p>Belum ada transaksi pada rentang ini.</p></div>
+  ` : sortedDates.map(date=>{
+    const items = groups[date].sort((a,b)=> a.waktu<b.waktu?1:-1);
+    const masuk = items.filter(r=>r.jenis==="masuk").reduce((a,b)=>a+b.nominal,0);
+    const keluar = items.filter(r=>r.jenis==="keluar").reduce((a,b)=>a+b.nominal,0);
+    return `
+    <div class="day-group">
+      <div class="day-head"><span>${tglPendek(date)}</span><span>Untung ${rupiah(masuk-keluar)}</span></div>
+      <div>
+        ${items.map(r=>`
+          <div>
+            <div class="row" data-action="toggle-confirm" data-id="${r.id}" style="cursor:pointer">
+              <div class="ic" style="background:${r.jenis==='masuk'?COLORS.primarySoft:COLORS.dangerSoft}">${r.jenis==='masuk'?ICONS.up(COLORS.primary):ICONS.down(COLORS.danger)}</div>
+              <div class="mid"><p class="t">${esc(r.item)}</p><p class="s">${r.waktu}${r.catatan?` · ${esc(r.catatan)}`:""}</p></div>
+              <p class="amt" style="color:${r.jenis==='masuk'?COLORS.success:COLORS.danger}">${r.jenis==='masuk'?'+':'-'}${rupiah(r.nominal)}</p>
+            </div>
+            ${state.confirmDeleteId===r.id ? `
+            <div class="del-row">
+              <button class="cancel" data-action="toggle-confirm" data-id="${r.id}">Batal</button>
+              <button class="confirm" data-action="delete-record" data-id="${r.id}">${ICONS.trash("#fff")} Hapus</button>
+            </div>` : ""}
+          </div>
+        `).join("")}
+      </div>
+    </div>`;
+  }).join("")}
+  `;
+}
+
+/* ================== SETELAN ================== */
+function renderSetelan(){
+  const s = state.settings;
+  const pending = state.records.filter(r=>!r.synced).length;
+  return `
+  <p class="page-title display">Setelan</p>
+
+  <div class="field" style="margin-top:16px">
+    <p class="lab">Nama Usaha</p>
+    <input id="f-nama-usaha" class="set-input" value="${esc(s.namaUsaha)}" />
+  </div>
+
+  <div class="field">
+    <p class="lab">Daftar Layanan &amp; Harga</p>
+    <div class="list-card">
+      ${s.layanan.map(l => state.editingServiceId===l.id ? `
+        <div class="svc-row" style="display:block">
+          <input id="edit-nama-${l.id}" class="set-input" value="${esc(l.nama)}" />
+          <input id="edit-harga-${l.id}" class="set-input" type="number" inputmode="numeric" value="${l.harga}" style="margin-bottom:0" />
+          <div class="inline-form" style="padding:0; box-shadow:none; margin-top:8px;">
+            <div class="row2" style="margin-top:0">
+              <button class="cancel" style="background:#F1F5F4" data-action="cancel-edit-service">Batal</button>
+              <button style="background:${COLORS.primary}; color:#fff" data-action="save-edit-service" data-id="${l.id}">Simpan</button>
+            </div>
+          </div>
+        </div>
+      ` : `
+        <div class="svc-row">
+          <div class="mid"><p class="n">${esc(l.nama)}</p><p class="p">${rupiah(l.harga)}</p></div>
+          <button class="icon-btn" style="background:${COLORS.primarySoft}" data-action="edit-service" data-id="${l.id}">${ICONS.pencil(COLORS.primary)}</button>
+          <button class="icon-btn" style="background:${COLORS.dangerSoft}" data-action="delete-service" data-id="${l.id}">${ICONS.trash(COLORS.danger)}</button>
+        </div>
+      `).join("")}
+    </div>
+    ${state.addingService ? `
+    <div class="inline-form">
+      <input id="new-svc-nama" class="set-input" placeholder="Nama layanan" />
+      <input id="new-svc-harga" class="set-input" type="number" inputmode="numeric" placeholder="Harga" style="margin-bottom:0" />
+      <div class="row2">
+        <button class="cancel" style="background:#F1F5F4" data-action="cancel-add-service">Batal</button>
+        <button style="background:${COLORS.primary}; color:#fff" data-action="save-add-service">Tambah</button>
+      </div>
+    </div>
+    ` : `<button class="dashed-btn" data-action="show-add-service">+ Tambah Layanan Baru</button>`}
+  </div>
+
+  <div class="field">
+    <p class="lab">Hubungkan ke Google Sheet</p>
+    <p class="help">Tempel link Google Apps Script di sini. Setiap transaksi otomatis terkirim ke Google Sheet untuk dipantau.</p>
+    <input id="f-sheet-url" class="set-input" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(s.sheetUrl)}" />
+    <div class="connected" style="color:${s.sheetUrl?COLORS.success:COLORS.textSoft}">
+      ${s.sheetUrl?ICONS.cloud(COLORS.success):ICONS.cloudOff(COLORS.textSoft)}
+      <span>${s.sheetUrl?"Terhubung ke Google Sheet":"Belum terhubung"}</span>
+    </div>
+    ${s.sheetUrl?`<button class="sync-btn" style="background:${COLORS.primary}" data-action="sync-all">${ICONS.sync("#fff")} Sinkronkan Sekarang ${pending>0?`(${pending})`:""}</button>`:""}
+  </div>
+  `;
+}
+
+/* ================== NAV ================== */
+function renderNav(){
+  const items = [
+    ["home","Beranda",ICONS.home],
+    ["catat","Catat",ICONS.plus],
+    ["riwayat","Riwayat",ICONS.history],
+    ["setelan","Setelan",ICONS.settings],
+  ];
+  return `
+  <div class="navbar"><div class="navbar-inner">
+    ${items.map(([id,label,icon])=>`
+      <button class="navbtn ${state.view===id?'on':''}" data-action="goto" data-view="${id}">
+        ${icon(state.view===id?COLORS.primary:COLORS.textSoft)}<span>${label}</span>
+      </button>
+    `).join("")}
+  </div></div>`;
+}
+
+/* ================== EVENTS ================== */
+function bindEvents(){
+  document.getElementById("app").onclick = (e) => {
+    const el = e.target.closest("[data-action]");
+    if(!el) return;
+    const action = el.dataset.action;
+
+    if(action==="goto"){ setState({ view: el.dataset.view, confirmDeleteId:null }); }
+    else if(action==="go-catat"){ setState({ view:"catat", catatJenis:el.dataset.jenis, selectedServiceId:null, expenseChip:null }); }
+    else if(action==="set-jenis"){ setState({ catatJenis: el.dataset.jenis, selectedServiceId:null, expenseChip:null }); }
+    else if(action==="pick-service"){ setState({ selectedServiceId: el.dataset.id }); }
+    else if(action==="pick-chip"){ setState({ expenseChip: el.dataset.chip }); }
+    else if(action==="set-filter"){ setState({ riwayatFilter: el.dataset.filter }); }
+    else if(action==="toggle-confirm"){ setState({ confirmDeleteId: state.confirmDeleteId===el.dataset.id ? null : el.dataset.id }); }
+    else if(action==="delete-record"){ deleteRecord(el.dataset.id); }
+    else if(action==="simpan"){ handleSimpan(); }
+    else if(action==="sync-all"){ syncAllPending(); }
+    else if(action==="show-add-service"){ setState({ addingService:true }); }
+    else if(action==="cancel-add-service"){ setState({ addingService:false }); }
+    else if(action==="save-add-service"){ saveAddService(); }
+    else if(action==="edit-service"){ setState({ editingServiceId: el.dataset.id }); }
+    else if(action==="cancel-edit-service"){ setState({ editingServiceId:null }); }
+    else if(action==="save-edit-service"){ saveEditService(el.dataset.id); }
+    else if(action==="delete-service"){ deleteService(el.dataset.id); }
+  };
+
+  const nama = document.getElementById("f-nama-usaha");
+  if(nama) nama.onblur = () => { state.settings = {...state.settings, namaUsaha: nama.value || "Usaha Cuci Motor"}; saveSettings(state.settings); };
+
+  const sheetUrl = document.getElementById("f-sheet-url");
+  if(sheetUrl) sheetUrl.onblur = () => { state.settings = {...state.settings, sheetUrl: sheetUrl.value.trim()}; saveSettings(state.settings); render(); };
+}
+
+function deleteRecord(id){
+  state.records = state.records.filter(r=>r.id!==id);
+  saveRecords(state.records);
+  state.confirmDeleteId = null;
+  showToast("Transaksi dihapus");
+}
+
+async function handleSimpan(){
+  const jenis = state.catatJenis;
+  const nominalEl = document.getElementById("f-nominal");
+  const catatanEl = document.getElementById("f-catatan");
+  let item = jenis==="masuk"
+    ? (state.settings.layanan.find(s=>s.id===state.selectedServiceId)||{}).nama
+    : (document.getElementById("f-item")||{}).value;
+  const nominal = Number(nominalEl ? nominalEl.value : 0);
+  const catatan = catatanEl ? catatanEl.value : "";
+
+  if(!item || !nominal || nominal<=0){ showToast("Lengkapi layanan/keterangan dan nominal dulu"); return; }
+
+  const btn = document.getElementById("btn-simpan");
+  if(btn){ btn.disabled = true; btn.textContent = "Menyimpan..."; }
+
+  let rec = { id:uid(), tanggal:dateStr(), waktu:timeStr(), jenis, item, nominal, catatan, synced:false };
+  rec = await trySyncRecord(rec);
+  state.records = [rec, ...state.records];
+  saveRecords(state.records);
+  state.selectedServiceId = null;
+  state.expenseChip = null;
+  showToast(rec.synced ? "Tersimpan & terkirim ke Google Sheet" : "Tersimpan di HP (belum terkirim)");
+}
+
+function saveAddService(){
+  const nama = document.getElementById("new-svc-nama").value;
+  const harga = Number(document.getElementById("new-svc-harga").value);
+  if(!nama || !harga) return;
+  state.settings = {...state.settings, layanan:[...state.settings.layanan, {id:uid(), nama, harga}]};
+  saveSettings(state.settings);
+  state.addingService = false;
+  render();
+}
+function saveEditService(id){
+  const nama = document.getElementById(`edit-nama-${id}`).value;
+  const harga = Number(document.getElementById(`edit-harga-${id}`).value);
+  state.settings = {...state.settings, layanan: state.settings.layanan.map(l=>l.id===id?{...l,nama,harga}:l)};
+  saveSettings(state.settings);
+  state.editingServiceId = null;
+  render();
+}
+function deleteService(id){
+  state.settings = {...state.settings, layanan: state.settings.layanan.filter(l=>l.id!==id)};
+  saveSettings(state.settings);
+  render();
+}
+
+/* ================== INIT ================== */
+render();
+</script>
+</body>
+</html>
