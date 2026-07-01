@@ -155,10 +155,10 @@ const COLORS = { primary:"#0E7C7B", primarySoft:"#DFF0EE", primaryDark:"#0A5F5E"
 const DEFAULT_SETTINGS = {
   namaUsaha: "Cuci Motor Berkah",
   layanan: [
-    { id:"s1", nama:"Motor Kecil (Matic)", harga:15000 },
-    { id:"s2", nama:"Motor Besar (Kopling)", harga:20000 },
-    { id:"s3", nama:"Motor + Poles", harga:35000 },
-    { id:"s4", nama:"Motor + Salon", harga:50000 },
+    { id:"s1", nama:"Motor Kecil (Matic)", harga:15000, kasir:2000, tukangCuci:6000 },
+    { id:"s2", nama:"Motor Besar (Kopling)", harga:20000, kasir:2000, tukangCuci:8000 },
+    { id:"s3", nama:"Motor + Poles", harga:35000, kasir:2000, tukangCuci:15000 },
+    { id:"s4", nama:"Motor + Salon", harga:50000, kasir:2000, tukangCuci:20000 },
   ],
   sheetUrl: "",
 };
@@ -176,9 +176,24 @@ const tglPendek = iso => { const [y,m,d]=iso.split("-").map(Number); return `${d
 const startOfWeek = d => { const dt=new Date(d); const day=dt.getDay()===0?7:dt.getDay(); dt.setDate(dt.getDate()-day+1); dt.setHours(0,0,0,0); return dt; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const esc = s => String(s??"").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function bagianDariLayanan(svc, nominal){
+  const kasir = (svc && svc.kasir) || 0;
+  const tukangCuci = (svc && svc.tukangCuci) || 0;
+  const pemilik = nominal - kasir - tukangCuci;
+  return { kasir, tukangCuci, pemilik };
+}
 
 /* ================== STORAGE (real localStorage, persists on this device) ================== */
-function loadSettings(){ try{ const s=localStorage.getItem("cw_settings"); return s?JSON.parse(s):DEFAULT_SETTINGS; }catch(e){ return DEFAULT_SETTINGS; } }
+function loadSettings(){
+  try{
+    const s=localStorage.getItem("cw_settings");
+    if(!s) return DEFAULT_SETTINGS;
+    const parsed = JSON.parse(s);
+    const layanan = (parsed.layanan && parsed.layanan.length ? parsed.layanan : DEFAULT_SETTINGS.layanan)
+      .map(l => ({ kasir:0, tukangCuci:0, ...l }));
+    return { ...DEFAULT_SETTINGS, ...parsed, layanan };
+  }catch(e){ return DEFAULT_SETTINGS; }
+}
 function saveSettings(s){ localStorage.setItem("cw_settings", JSON.stringify(s)); }
 function loadRecords(){ try{ const r=localStorage.getItem("cw_records"); return r?JSON.parse(r):[]; }catch(e){ return []; } }
 function saveRecords(r){ localStorage.setItem("cw_records", JSON.stringify(r)); }
@@ -211,7 +226,10 @@ async function trySyncRecord(rec){
       body: JSON.stringify({
         tanggal: rec.tanggal, waktu: rec.waktu,
         jenis: rec.jenis==="masuk" ? "Pemasukan" : "Pengeluaran",
-        item: rec.item, nominal: rec.nominal, catatan: rec.catatan||""
+        item: rec.item, nominal: rec.nominal, catatan: rec.catatan||"",
+        bagianKasir: (rec.bagian&&rec.bagian.kasir)||0,
+        bagianTukangCuci: (rec.bagian&&rec.bagian.tukangCuci)||0,
+        bagianPemilik: (rec.bagian&&rec.bagian.pemilik)||0
       })
     });
     return { ...rec, synced:true };
@@ -256,6 +274,10 @@ function renderHome(){
   const keluar = todayRecords.filter(r=>r.jenis==="keluar").reduce((a,b)=>a+b.nominal,0);
   const profit = masuk - keluar;
   const pending = state.records.filter(r=>!r.synced).length;
+  const bagianKasir = todayRecords.filter(r=>r.jenis==="masuk").reduce((a,b)=>a+((b.bagian&&b.bagian.kasir)||0),0);
+  const bagianTukang = todayRecords.filter(r=>r.jenis==="masuk").reduce((a,b)=>a+((b.bagian&&b.bagian.tukangCuci)||0),0);
+  const bagianPemilikKotor = todayRecords.filter(r=>r.jenis==="masuk").reduce((a,b)=>a+((b.bagian&&b.bagian.pemilik)||0),0);
+  const bagianPemilikBersih = bagianPemilikKotor - keluar;
 
   return `
   <div class="header">
@@ -275,6 +297,15 @@ function renderHome(){
   <div class="actions">
     <button class="action-btn btn-active\\:scale" style="background:${COLORS.primary}" data-action="go-catat" data-jenis="masuk">${ICONS.plus("#fff")}<span>Catat Pemasukan</span></button>
     <button class="action-btn btn-active\\:scale" style="background:${COLORS.accent}" data-action="go-catat" data-jenis="keluar">${ICONS.plus("#fff")}<span>Catat Pengeluaran</span></button>
+  </div>
+
+  <div class="section" style="margin-top:2px">
+    <div class="section-head"><h2>Pembagian Hasil Hari Ini</h2></div>
+    <div class="list-card">
+      <div class="row"><div class="mid"><p class="t">Bagian Kasir</p></div><p class="amt" style="color:${COLORS.primary}">${rupiah(bagianKasir)}</p></div>
+      <div class="row"><div class="mid"><p class="t">Bagian Tukang Cuci</p></div><p class="amt" style="color:${COLORS.primary}">${rupiah(bagianTukang)}</p></div>
+      <div class="row"><div class="mid"><p class="t">Bagian Pemilik (setelah pengeluaran)</p></div><p class="amt" style="color:${COLORS.success}">${rupiah(bagianPemilikBersih)}</p></div>
+    </div>
   </div>
 
   ${state.settings.sheetUrl ? (pending>0 ? `
@@ -349,6 +380,10 @@ function renderCatat(){
       <span class="rp">Rp</span>
       <input id="f-nominal" type="number" inputmode="numeric" placeholder="0" value="${svc?svc.harga:""}" />
     </div>
+    ${jenis==="masuk" && svc ? `
+    <p class="help" style="margin-top:8px; margin-bottom:0;">
+      Kasir Rp${svc.kasir.toLocaleString("id-ID")} · Tukang Cuci Rp${svc.tukangCuci.toLocaleString("id-ID")} · Pemilik Rp${(svc.harga-svc.kasir-svc.tukangCuci).toLocaleString("id-ID")}
+    </p>` : ""}
   </div>
 
   <div class="field">
@@ -381,20 +416,54 @@ function renderRiwayat(){
   const sortedDates = Object.keys(groups).sort((a,b)=> a<b?1:-1);
   const filters = [["hari","Hari Ini"],["minggu","Minggu Ini"],["bulan","Bulan Ini"],["semua","Semua"]];
 
+  const totalMasuk = filtered.filter(r=>r.jenis==="masuk").reduce((a,b)=>a+b.nominal,0);
+  const totalKeluar = filtered.filter(r=>r.jenis==="keluar").reduce((a,b)=>a+b.nominal,0);
+  const totalUntung = totalMasuk - totalKeluar;
+  const jumlahHari = sortedDates.length;
+  const rataPendapatan = jumlahHari>0 ? Math.round(totalMasuk/jumlahHari) : 0;
+  const rataUntung = jumlahHari>0 ? Math.round(totalUntung/jumlahHari) : 0;
+
   return `
   <p class="page-title display">Riwayat Transaksi</p>
   <div class="filters">
     ${filters.map(([id,label])=>`<button class="${filter===id?'on':''}" data-action="set-filter" data-filter="${id}">${label}</button>`).join("")}
   </div>
+
+  ${filtered.length>0 ? `
+  <div class="section" style="margin-top:0">
+    <div class="list-card">
+      <div class="row"><div class="mid"><p class="t">Total Pendapatan</p></div><p class="amt" style="color:${COLORS.success}">${rupiah(totalMasuk)}</p></div>
+      <div class="row"><div class="mid"><p class="t">Total Pengeluaran</p></div><p class="amt" style="color:${COLORS.danger}">${rupiah(totalKeluar)}</p></div>
+      <div class="row"><div class="mid"><p class="t">Keuntungan Bersih</p></div><p class="amt" style="color:${COLORS.primary}">${rupiah(totalUntung)}</p></div>
+    </div>
+    <div class="banner" style="background:${COLORS.primarySoft}; margin-top:10px; margin-left:0; margin-right:0;">
+      ${ICONS.wallet(COLORS.primaryDark)}
+      <p style="color:${COLORS.primaryDark}">Rata-rata per hari (${jumlahHari} hari aktif): Pendapatan <b>${rupiah(rataPendapatan)}</b>, Untung <b>${rupiah(rataUntung)}</b></p>
+    </div>
+  </div>
+  ` : ""}
+
   ${sortedDates.length===0 ? `
   <div class="empty" style="margin:0 16px">${ICONS.history(COLORS.border,30)}<p>Belum ada transaksi pada rentang ini.</p></div>
   ` : sortedDates.map(date=>{
     const items = groups[date].sort((a,b)=> a.waktu<b.waktu?1:-1);
     const masuk = items.filter(r=>r.jenis==="masuk").reduce((a,b)=>a+b.nominal,0);
     const keluar = items.filter(r=>r.jenis==="keluar").reduce((a,b)=>a+b.nominal,0);
+    const bKasir = items.filter(r=>r.jenis==="masuk").reduce((a,b)=>a+((b.bagian&&b.bagian.kasir)||0),0);
+    const bTukang = items.filter(r=>r.jenis==="masuk").reduce((a,b)=>a+((b.bagian&&b.bagian.tukangCuci)||0),0);
+    const bPemilik = items.filter(r=>r.jenis==="masuk").reduce((a,b)=>a+((b.bagian&&b.bagian.pemilik)||0),0) - keluar;
     return `
     <div class="day-group">
       <div class="day-head"><span>${tglPendek(date)}</span><span>Untung ${rupiah(masuk-keluar)}</span></div>
+      <div style="padding:8px 16px 0; display:flex; gap:14px; border-top:1px solid var(--border)">
+        <p class="help" style="margin:0"><span style="color:${COLORS.success}; font-weight:700;">Pendapatan</span> ${rupiah(masuk)}</p>
+        <p class="help" style="margin:0"><span style="color:${COLORS.danger}; font-weight:700;">Pengeluaran</span> ${rupiah(keluar)}</p>
+      </div>
+      <div style="padding:6px 16px 8px; display:flex; gap:6px; flex-wrap:wrap;">
+        <span style="font-size:11px; font-weight:700; background:${COLORS.primarySoft}; color:${COLORS.primaryDark}; padding:4px 8px; border-radius:8px;">Kasir ${rupiah(bKasir)}</span>
+        <span style="font-size:11px; font-weight:700; background:${COLORS.primarySoft}; color:${COLORS.primaryDark}; padding:4px 8px; border-radius:8px;">Tukang Cuci ${rupiah(bTukang)}</span>
+        <span style="font-size:11px; font-weight:700; background:#FEF3E2; color:${COLORS.accent}; padding:4px 8px; border-radius:8px;">Pemilik ${rupiah(bPemilik)}</span>
+      </div>
       <div>
         ${items.map(r=>`
           <div>
@@ -434,7 +503,10 @@ function renderSetelan(){
       ${s.layanan.map(l => state.editingServiceId===l.id ? `
         <div class="svc-row" style="display:block">
           <input id="edit-nama-${l.id}" class="set-input" value="${esc(l.nama)}" />
-          <input id="edit-harga-${l.id}" class="set-input" type="number" inputmode="numeric" value="${l.harga}" style="margin-bottom:0" />
+          <input id="edit-harga-${l.id}" class="set-input" type="number" inputmode="numeric" value="${l.harga}" placeholder="Harga jasa" />
+          <input id="edit-kasir-${l.id}" class="set-input" type="number" inputmode="numeric" value="${l.kasir}" placeholder="Bagian Kasir (Rp)" />
+          <input id="edit-tukang-${l.id}" class="set-input" type="number" inputmode="numeric" value="${l.tukangCuci}" placeholder="Bagian Tukang Cuci (Rp)" style="margin-bottom:0" />
+          <p class="help" style="margin-top:6px; margin-bottom:0;">Sisa untuk Pemilik dihitung otomatis (Harga − Kasir − Tukang Cuci).</p>
           <div class="inline-form" style="padding:0; box-shadow:none; margin-top:8px;">
             <div class="row2" style="margin-top:0">
               <button class="cancel" style="background:#F1F5F4" data-action="cancel-edit-service">Batal</button>
@@ -444,7 +516,11 @@ function renderSetelan(){
         </div>
       ` : `
         <div class="svc-row">
-          <div class="mid"><p class="n">${esc(l.nama)}</p><p class="p">${rupiah(l.harga)}</p></div>
+          <div class="mid">
+            <p class="n">${esc(l.nama)}</p>
+            <p class="p">${rupiah(l.harga)}</p>
+            <p class="help" style="margin:2px 0 0;">Kasir ${rupiah(l.kasir)} · Tukang Cuci ${rupiah(l.tukangCuci)} · Pemilik ${rupiah(l.harga-l.kasir-l.tukangCuci)}</p>
+          </div>
           <button class="icon-btn" style="background:${COLORS.primarySoft}" data-action="edit-service" data-id="${l.id}">${ICONS.pencil(COLORS.primary)}</button>
           <button class="icon-btn" style="background:${COLORS.dangerSoft}" data-action="delete-service" data-id="${l.id}">${ICONS.trash(COLORS.danger)}</button>
         </div>
@@ -453,7 +529,10 @@ function renderSetelan(){
     ${state.addingService ? `
     <div class="inline-form">
       <input id="new-svc-nama" class="set-input" placeholder="Nama layanan" />
-      <input id="new-svc-harga" class="set-input" type="number" inputmode="numeric" placeholder="Harga" style="margin-bottom:0" />
+      <input id="new-svc-harga" class="set-input" type="number" inputmode="numeric" placeholder="Harga jasa" />
+      <input id="new-svc-kasir" class="set-input" type="number" inputmode="numeric" placeholder="Bagian Kasir (Rp)" />
+      <input id="new-svc-tukang" class="set-input" type="number" inputmode="numeric" placeholder="Bagian Tukang Cuci (Rp)" style="margin-bottom:0" />
+      <p class="help" style="margin-top:6px; margin-bottom:0;">Sisa untuk Pemilik dihitung otomatis (Harga − Kasir − Tukang Cuci).</p>
       <div class="row2">
         <button class="cancel" style="background:#F1F5F4" data-action="cancel-add-service">Batal</button>
         <button style="background:${COLORS.primary}; color:#fff" data-action="save-add-service">Tambah</button>
@@ -548,7 +627,9 @@ async function handleSimpan(){
   const btn = document.getElementById("btn-simpan");
   if(btn){ btn.disabled = true; btn.textContent = "Menyimpan..."; }
 
-  let rec = { id:uid(), tanggal:dateStr(), waktu:timeStr(), jenis, item, nominal, catatan, synced:false };
+  const svcTerpilih = state.settings.layanan.find(x=>x.id===state.selectedServiceId);
+  const bagian = jenis==="masuk" ? bagianDariLayanan(svcTerpilih, nominal) : { kasir:0, tukangCuci:0, pemilik:0 };
+  let rec = { id:uid(), tanggal:dateStr(), waktu:timeStr(), jenis, item, nominal, catatan, bagian, synced:false };
   rec = await trySyncRecord(rec);
   state.records = [rec, ...state.records];
   saveRecords(state.records);
@@ -560,8 +641,10 @@ async function handleSimpan(){
 function saveAddService(){
   const nama = document.getElementById("new-svc-nama").value;
   const harga = Number(document.getElementById("new-svc-harga").value);
+  const kasir = Number(document.getElementById("new-svc-kasir").value)||0;
+  const tukangCuci = Number(document.getElementById("new-svc-tukang").value)||0;
   if(!nama || !harga) return;
-  state.settings = {...state.settings, layanan:[...state.settings.layanan, {id:uid(), nama, harga}]};
+  state.settings = {...state.settings, layanan:[...state.settings.layanan, {id:uid(), nama, harga, kasir, tukangCuci}]};
   saveSettings(state.settings);
   state.addingService = false;
   render();
@@ -569,7 +652,9 @@ function saveAddService(){
 function saveEditService(id){
   const nama = document.getElementById(`edit-nama-${id}`).value;
   const harga = Number(document.getElementById(`edit-harga-${id}`).value);
-  state.settings = {...state.settings, layanan: state.settings.layanan.map(l=>l.id===id?{...l,nama,harga}:l)};
+  const kasir = Number(document.getElementById(`edit-kasir-${id}`).value)||0;
+  const tukangCuci = Number(document.getElementById(`edit-tukang-${id}`).value)||0;
+  state.settings = {...state.settings, layanan: state.settings.layanan.map(l=>l.id===id?{...l,nama,harga,kasir,tukangCuci}:l)};
   saveSettings(state.settings);
   state.editingServiceId = null;
   render();
